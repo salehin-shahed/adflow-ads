@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdFlow — Ad Budget, ROAS &amp; Funnel Forecaster for Small Businesses</title>
+<meta name="description" content="Plan a small-business ad budget before spending a penny: funnel forecast, ROAS, break-even cost per customer, channel budget allocator, goal calculator and campaign tracker.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">AdFlow · by FlowCraft Agency</p>
+    <h1>Know if your ads will make money — <span>before</span> you spend.</h1>
+    <p class="sub">Pick a demo business or type in your own numbers. AdFlow forecasts the whole funnel —
+      impressions to profit — shows your break-even cost per customer, splits the budget across
+      channels, and tells you plainly whether to scale, fix or pause.</p>
+    <div class="hero-actions">
+      <button id="copyReportBtn" class="btn primary" type="button">Copy client-ready report</button>
+      <button id="printBtn" class="btn ghost" type="button">Print / save PDF</button>
+      <button id="resetBtn" class="btn ghost" type="button">Reset demo data</button>
+    </div>
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-labelledby="setupHeading">
+    <h2 id="setupHeading">1 · Your business &amp; numbers</h2>
+    <p class="hint">Four fictional demo businesses to start from — every number below is editable and saved in your browser.</p>
+    <div id="presetRow" class="preset-row" role="group" aria-label="Demo businesses"></div>
+    <p id="businessLine" class="business-line"></p>
+
+    <div class="grid inputs-grid">
+      <label>Monthly ad budget ($)
+        <input id="inBudget" type="number" min="0" step="50">
+        <input id="inBudgetRange" type="range" min="100" max="10000" step="50" aria-label="Monthly ad budget slider">
+      </label>
+      <label>Cost per click — CPC ($)
+        <input id="inCpc" type="number" min="0.01" step="0.1">
+      </label>
+      <label>Click-through rate — CTR (%)
+        <input id="inCtr" type="number" min="0.1" max="100" step="0.1">
+      </label>
+      <label>Landing page conversion (% of clicks become leads)
+        <input id="inConv" type="number" min="0.1" max="100" step="0.1">
+      </label>
+      <label>Lead → customer close rate (%)
+        <input id="inClose" type="number" min="0.1" max="100" step="1">
+      </label>
+      <label>Average first sale / ticket ($)
+        <input id="inTicket" type="number" min="1" step="5">
+      </label>
+      <label>Gross margin (% kept after direct costs)
+        <input id="inMargin" type="number" min="1" max="100" step="1">
+      </label>
+      <label>Lifetime purchases per customer
+        <input id="inLifetime" type="number" min="1" step="0.1">
+      </label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="forecastHeading">
+    <h2 id="forecastHeading">2 · Forecast &amp; break-even</h2>
+    <div class="score-row">
+      <div class="score-box">
+        <div id="healthScore" class="score-num">–</div>
+        <div class="score-label">Campaign health / 100</div>
+        <div id="healthVerdict" class="score-verdict"></div>
+      </div>
+      <div id="kpiGrid" class="grid kpi-grid"></div>
+    </div>
+    <p id="scoreExplain" class="hint"></p>
+    <h3>The funnel, step by step</h3>
+    <div id="funnel" class="funnel"></div>
+    <p id="breakEvenLine" class="callout"></p>
+  </section>
+
+  <section class="card" aria-labelledby="scenarioHeading">
+    <h2 id="scenarioHeading">3 · Conservative / expected / optimistic</h2>
+    <p class="hint">Same budget, three realities. Conservative = clicks cost 20% more and convert worse.
+      Optimistic = cheaper clicks and a better page. If even the conservative case profits, the plan is sturdy.</p>
+    <div class="table-scroll"><table id="scenarioTable" class="table"></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="channelHeading">
+    <h2 id="channelHeading">4 · Where should the budget go?</h2>
+    <p class="hint">AdFlow splits your budget across channels in $10 steps, always giving the next $10 to the
+      channel with the best extra profit — with diminishing returns as each local audience saturates.
+      If extra spend would lose money, it recommends holding it back.</p>
+    <div id="channelList" class="channel-list"></div>
+    <p id="channelSummary" class="callout"></p>
+  </section>
+
+  <section class="card" aria-labelledby="goalHeading">
+    <h2 id="goalHeading">5 · Work backwards from a goal</h2>
+    <div class="goal-row">
+      <label>Customers wanted per month
+        <input id="inTarget" type="number" min="1" step="1">
+      </label>
+      <div id="goalResult" class="goal-result"></div>
+    </div>
+    <h3>How much does your landing page matter?</h3>
+    <p class="hint">Monthly gross profit at different landing-page conversion rates, everything else unchanged.
+      The marker is your break-even conversion rate.</p>
+    <canvas id="sensitivityChart" width="860" height="300" aria-label="Chart of monthly gross profit against landing page conversion rate"></canvas>
+    <p id="sensitivityLine" class="hint"></p>
+  </section>
+
+  <section class="card" aria-labelledby="trackerHeading">
+    <h2 id="trackerHeading">6 · Real campaigns tracker</h2>
+    <p class="hint">Log what actually happened. Verdicts use your break-even ROAS above:
+      <strong>Scale</strong> at 1.5× break-even or better, <strong>Pause</strong> below break-even with real spend behind it.</p>
+    <div id="trackerTotals" class="grid kpi-grid"></div>
+    <div class="table-scroll"><table id="campaignTable" class="table"></table></div>
+    <form id="campaignForm" class="grid inputs-grid">
+      <label>Campaign name <input id="cfName" type="text" required maxlength="60" placeholder="e.g. Google — Implants Austin"></label>
+      <label>Channel
+        <select id="cfChannel"></select>
+      </label>
+      <label>Spend ($) <input id="cfSpend" type="number" min="0" step="1" required></label>
+      <label>Clicks <input id="cfClicks" type="number" min="0" step="1" required></label>
+      <label>Leads <input id="cfLeads" type="number" min="0" step="1" required></label>
+      <label>Customers <input id="cfCustomers" type="number" min="0" step="1" required></label>
+      <label>Revenue ($) <input id="cfRevenue" type="number" min="0" step="1" required></label>
+      <div class="form-action"><button class="btn primary" type="submit">Add campaign</button></div>
+    </form>
+    <div class="hero-actions">
+      <button id="csvBtn" class="btn ghost dark" type="button">Export campaigns CSV</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="adviceHeading">
+    <h2 id="adviceHeading">7 · What to do next</h2>
+    <ol id="adviceList" class="advice"></ol>
+    <p class="hint">Estimates only — real results depend on your offer, creative, reviews and follow-up speed.
+      Use AdFlow to set a sensible budget and break-even line, then judge real campaigns against it weekly.</p>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <p>AdFlow — built by <a href="https://flowcraftagency.webflow.io/">FlowCraft Agency</a> (Salehin Shahed).
+     Pure HTML, CSS and JavaScript. No server, no tracking — your numbers never leave this browser.</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
